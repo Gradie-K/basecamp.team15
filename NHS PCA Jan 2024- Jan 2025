@@ -12,7 +12,7 @@ print(jan_2024.columns.tolist())
 jan_2024.head()
 
 # selecting antidepressant rows for JAN 2024 PCA
-jan_2024["BNF_SECTION_CODE"] == "0403"
+
 antidep_jan = jan_2024[jan_2024["BNF_SECTION_CODE"] == "0403"]
 
 print(antidep_jan.shape)                       # far fewer rows than before
@@ -192,3 +192,17 @@ for month, url in links.items():
     print(month, "done:", len(table), "rows")
 
 combined = pd.concat(monthly_tables, ignore_index=True)
+
+# 1. Convert the number columns from text to numbers
+for col in ["ITEMS", "TOTAL_QUANTITY", "NIC"]:
+    combined[col] = pd.to_numeric(combined[col])
+
+# 2. Check you have all 13 months
+print(combined["YEAR_MONTH"].unique())
+print(combined.shape)
+
+# 3. Check only antidepressants are in there
+print(combined["BNF_SECTION"].unique())
+
+# 4. Save the cleaned file
+combined.to_csv("pca_antidepressants_2024-01_to_2025-01.csv", index=False)
